@@ -1,0 +1,40 @@
+openapi: 3.0.0
+info:
+  title: SystemControl API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /users/register:
+    post:
+      summary: Регистрация
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                password: { type: string }
+                name: { type: string }
+      responses:
+        '201':
+          description: Успех
+  /orders:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Получить список заказов
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Список заказов
