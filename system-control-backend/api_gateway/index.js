@@ -24,8 +24,11 @@ app.use(limiter);
 
 // Проверка JWT (Auth Middleware)
 const checkAuth = (req, res, next) => {
-    // Пути без авторизации
-    if (req.path.startsWith('/users/auth') || req.path.startsWith('/users/register')) {
+    // Используем originalUrl, чтобы проверить полный путь
+    const fullPath = req.originalUrl; 
+
+    // Пути без авторизации (публичные)
+    if (fullPath.includes('/users/auth') || fullPath.includes('/users/register')) {
         return next();
     }
 
