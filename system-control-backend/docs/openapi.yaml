@@ -1,20 +1,46 @@
 openapi: 3.0.0
 info:
-  title: SystemControl API
+  title: System Control API
+  description: API для управления заказами и пользователями (Микросервисная архитектура)
   version: 1.0.0
 servers:
-  - url: http://localhost:8080/v1
+  - url: http://localhost:8080
+    description: API Gateway
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+security:
+  - bearerAuth: []
 paths:
   /users/register:
     post:
-      summary: Регистрация
+      summary: Регистрация нового пользователя
+      security: []
       requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, example: "user@example.com" }
+                password: { type: string, example: "password123" }
+                name: { type: string, example: "Ivan" }
+      responses:
+        '201':
+          description: Пользователь создан
+        '400':
+          description: Ошибка валидации
+
+  /users/auth:
+    post:
+      summary: Вход в систему (Получение JWT)
+      security: []
+      requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -22,19 +48,80 @@ paths:
               properties:
                 email: { type: string }
                 password: { type: string }
-                name: { type: string }
       responses:
-        '201':
-          description: Успех
+        '200':
+          description: Успешный вход, возвращает токен
+
+  /users/profile:
+    get:
+      summary: Получить профиль текущего пользователя
+      responses:
+        '200':
+          description: Данные профиля
+
   /orders:
     get:
-      security:
-        - bearerAuth: []
-      summary: Получить список заказов
+      summary: Получить список своих заказов
       parameters:
         - in: query
           name: page
           schema: { type: integer }
+        - in: query
+          name: limit
+          schema: { type: integer }
       responses:
         '200':
-          description: Список заказов
+          description: Список заказов с пагинацией
+    post:
+      summary: Создать новый заказ
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name: { type: string }
+                      qty: { type: integer }
+                      price: { type: number }
+      responses:
+        '201':
+          description: Заказ создан
+
+  /orders/{id}:
+    get:
+      summary: Получить детали заказа
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Детали заказа
+        '403':
+          description: Доступ запрещен (чужой заказ)
+
+  /orders/{id}/status:
+    patch:
+      summary: Отменить заказ
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, example: "cancelled" }
+      responses:
+        '200':
+          description: Статус обновлен
