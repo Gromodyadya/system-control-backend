@@ -7,7 +7,7 @@ const { v4: uuidv4 } = require('uuid');
 const app = express();
 const PORT = process.env.PORT || 8080;
 
-// Middleware для логирования и Trace ID (Задание со звездочкой)
+// Middleware для логирования и Trace ID
 app.use((req, res, next) => {
     req.requestId = req.headers['x-request-id'] || uuidv4();
     res.setHeader('X-Request-ID', req.requestId);

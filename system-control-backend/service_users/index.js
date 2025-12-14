@@ -4,8 +4,6 @@ const bcrypt = require('bcryptjs'); // npm install bcryptjs
 const { v4: uuidv4 } = require('uuid');
 const bodyParser = require('body-parser');
 
-// Имитация БД (Для оценки 5 лучше подключить PG, но для примера массив)
-// В реальном коде используй pg.Client или ORM (Sequelize/Prisma)
 const users = []; 
 
 const app = express();
